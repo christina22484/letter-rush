@@ -3,12 +3,29 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Default deny across all unspecified collections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
     function isSignedIn() {
       return request.auth != null;
     }
 
     function isSelf(uid) {
       return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCode(code) {
+      return code is string && code.matches('^[A-Z0-9]{6}$');
     }
 
     function roomDoc(roomId) {
@@ -19,40 +36,71 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/rooms/$(roomId)/players/$(uid));
     }
 
-    function isRoomMember(roomId) {
-      return isSignedIn()
-        && exists(/databases/$(database)/documents/rooms/$(roomId)/players/$(request.auth.uid))
-        && playerDoc(roomId, request.auth.uid).data.connectionState != 'removed'
-        && !(request.auth.uid in roomDoc(roomId).data.blockedUids);
-    }
-
     function roundDoc(roomId, roundNumber) {
       return get(/databases/$(database)/documents/rooms/$(roomId)/rounds/$(roundNumber));
+    }
+
+    function isRoomMember(roomId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/rooms/$(roomId))
+        && request.auth.uid in roomDoc(roomId).data.memberUids
+        && !(request.auth.uid in roomDoc(roomId).data.blockedUids)
+        && exists(/databases/$(database)/documents/rooms/$(roomId)/players/$(request.auth.uid))
+        && playerDoc(roomId, request.auth.uid).data.connectionState != 'removed';
     }
 
     function isValidAnswerField(value) {
       return value is string && value.size() <= 40;
     }
 
-    // Room code lookup index: server-only (prevents room enumeration)
-    match /roomCodes/{code} {
-      allow read, write: if false;
+    function isValidNickname(value) {
+      return value is string && value.size() >= 2 && value.size() <= 20;
     }
 
-    // Rate-limit counters: server-only
+    // Room code lookup index: single-code lookup allowed for signed-in users, never listable.
+    match /roomCodes/{code} {
+      allow get: if isSignedIn() && isValidCode(code);
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidCode(code)
+        && incoming().keys().hasOnly(['code', 'roomId', 'hostUid', 'expiresAt', 'createdAt'])
+        && incoming().code == code
+        && incoming().hostUid == request.auth.uid
+        && incoming().roomId is string
+        && incoming().expiresAt is timestamp
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/rooms/$(incoming().roomId));
+
+      allow update: if isSignedIn()
+        && isValidCode(code)
+        && existing().expiresAt < request.time
+        && incoming().keys().hasOnly(['code', 'roomId', 'hostUid', 'expiresAt', 'createdAt'])
+        && incoming().code == code
+        && incoming().hostUid == request.auth.uid
+        && incoming().roomId is string
+        && incoming().expiresAt is timestamp
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/rooms/$(incoming().roomId));
+
+      allow delete: if isSignedIn()
+        && (existing().hostUid == request.auth.uid || isRoomMember(existing().roomId));
+    }
+
+    // Rate-limit counters: unused on Spark plan; strictly locked.
     match /rateLimits/{key} {
       allow read, write: if false;
     }
 
-    // User preferences / deletion marker
+    // User preferences / profile marker: strictly scoped to own UID.
     match /users/{uid} {
       allow read, write: if isSelf(uid);
     }
 
-    // UGC moderation reports: create-only by verified room members
+    // UGC moderation reports: create-only by verified room members; cannot report self.
     match /reports/{reportId} {
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly([
+        && incoming().keys().hasOnly([
           'reporterUid',
           'reportedUid',
           'roomId',
@@ -61,81 +109,396 @@ service cloud.firestore {
           'contentExcerpt',
           'createdAt'
         ])
-        && request.resource.data.reporterUid == request.auth.uid
-        && request.resource.data.reportedUid is string
-        && request.resource.data.reportedUid != request.auth.uid
-        && request.resource.data.roomId is string
-        && isRoomMember(request.resource.data.roomId)
-        && request.resource.data.roundNumber is int
-        && request.resource.data.reason is string
-        && request.resource.data.reason.size() >= 3
-        && request.resource.data.reason.size() <= 300
-        && request.resource.data.contentExcerpt is string
-        && request.resource.data.contentExcerpt.size() <= 200
-        && request.resource.data.createdAt == request.time;
+        && incoming().reporterUid == request.auth.uid
+        && incoming().reportedUid is string
+        && incoming().reportedUid != request.auth.uid
+        && incoming().roomId is string
+        && isRoomMember(incoming().roomId)
+        && incoming().roundNumber is int
+        && incoming().roundNumber >= 0
+        && incoming().roundNumber <= 20
+        && incoming().reason is string
+        && incoming().reason.size() >= 3
+        && incoming().reason.size() <= 300
+        && incoming().contentExcerpt is string
+        && incoming().contentExcerpt.size() <= 200
+        && incoming().createdAt == request.time;
       allow read, update, delete: if false;
     }
 
-    // Rooms: readable only by joined, non-blocked players; never listable or client-writable
+    // Rooms: readable by members (or on direct roomId lookup during join if not blocked);
+    // listable only when scoped to rooms where auth.uid is in memberUids.
     match /rooms/{roomId} {
-      allow get: if isRoomMember(roomId);
-      allow list: if false;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn()
+        && (resource == null || !(request.auth.uid in existing().blockedUids));
+      allow list: if isSignedIn()
+        && request.auth.uid in resource.data.memberUids;
 
-      // Players subcollection: readable by members; server-managed mutations only
+      allow create: if isSignedIn()
+        && incoming().keys().hasOnly([
+          'code',
+          'hostUid',
+          'status',
+          'gameLanguage',
+          'totalRounds',
+          'includeHardLetters',
+          'currentRound',
+          'usedLetters',
+          'playerCount',
+          'memberUids',
+          'blockedUids',
+          'endReason',
+          'createdAt',
+          'lastActivityAt',
+          'expiresAt'
+        ])
+        && isValidCode(incoming().code)
+        && incoming().hostUid == request.auth.uid
+        && incoming().status == 'lobby'
+        && incoming().gameLanguage in ['en', 'ar']
+        && incoming().totalRounds is int
+        && incoming().totalRounds >= 1
+        && incoming().totalRounds <= 20
+        && incoming().includeHardLetters is bool
+        && incoming().currentRound == 0
+        && incoming().usedLetters is list
+        && incoming().usedLetters.size() == 0
+        && incoming().playerCount == 1
+        && incoming().memberUids is list
+        && incoming().memberUids == [request.auth.uid]
+        && incoming().blockedUids is list
+        && incoming().blockedUids.size() == 0
+        && incoming().endReason == null
+        && incoming().createdAt == request.time
+        && incoming().lastActivityAt == request.time
+        && incoming().expiresAt is timestamp
+        && existsAfter(/databases/$(database)/documents/rooms/$(roomId)/players/$(request.auth.uid));
+
+      allow update: if isSignedIn()
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().gameLanguage == existing().gameLanguage
+        && incoming().totalRounds == existing().totalRounds
+        && incoming().includeHardLetters == existing().includeHardLetters
+        && (
+          // 1. Player joins lobby
+          (
+            existing().status == 'lobby'
+            && incoming().status == 'lobby'
+            && existing().playerCount < 5
+            && !(request.auth.uid in existing().memberUids)
+            && !(request.auth.uid in existing().blockedUids)
+            && incoming().memberUids == existing().memberUids.concat([request.auth.uid])
+            && incoming().playerCount == incoming().memberUids.size()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'memberUids', 'playerCount', 'lastActivityAt', 'expiresAt'
+            ])
+            && incoming().lastActivityAt == request.time
+          ) ||
+          // 2. Host starts game, advances round, or resets finished game for Play Again
+          (
+            existing().hostUid == request.auth.uid
+            && isRoomMember(roomId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'currentRound', 'usedLetters', 'endReason', 'lastActivityAt', 'expiresAt'
+            ])
+            && incoming().status in ['lobby', 'countdown', 'finished']
+            && incoming().currentRound is int
+            && incoming().currentRound >= 0
+            && incoming().currentRound <= existing().totalRounds
+            && incoming().usedLetters is list
+            && incoming().usedLetters.size() <= 28
+            && incoming().lastActivityAt == request.time
+          ) ||
+          // 3. Host kicks & blocks another player
+          (
+            existing().hostUid == request.auth.uid
+            && isRoomMember(roomId)
+            && request.auth.uid in incoming().memberUids
+            && incoming().memberUids.size() < existing().memberUids.size()
+            && incoming().playerCount == incoming().memberUids.size()
+            && incoming().blockedUids.size() >= existing().blockedUids.size()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'memberUids', 'playerCount', 'blockedUids', 'status', 'endReason', 'lastActivityAt', 'expiresAt'
+            ])
+            && incoming().lastActivityAt == request.time
+          ) ||
+          // 4. Member leaves room (self-removal + host migration if host left)
+          (
+            request.auth.uid in existing().memberUids
+            && !(request.auth.uid in incoming().memberUids)
+            && incoming().memberUids.size() == existing().memberUids.size() - 1
+            && incoming().playerCount == incoming().memberUids.size()
+            && (
+              (existing().hostUid == request.auth.uid && (incoming().playerCount == 0 || incoming().hostUid in incoming().memberUids)) ||
+              (existing().hostUid != request.auth.uid && incoming().hostUid == existing().hostUid)
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'memberUids', 'playerCount', 'hostUid', 'status', 'endReason', 'lastActivityAt', 'expiresAt'
+            ])
+            && incoming().lastActivityAt == request.time
+          ) ||
+          // 5. Active member locks round for voting or finalizes voting into results/finished
+          (
+            isRoomMember(roomId)
+            && existing().status in ['countdown', 'playing', 'locked', 'voting']
+            && incoming().status in ['voting', 'results', 'finished']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'endReason', 'lastActivityAt'
+            ])
+            && incoming().lastActivityAt == request.time
+          ) ||
+          // 6. Active member refreshes activity/expiry timestamp (e.g. reconnect in lobby)
+          (
+            isRoomMember(roomId)
+            && existing().status != 'finished'
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastActivityAt', 'expiresAt'
+            ])
+            && incoming().lastActivityAt == request.time
+          )
+        );
+
+      allow delete: if false;
+
+      // Players subcollection: readable by room members (and self before joining).
       match /players/{uid} {
-        allow get, list: if isRoomMember(roomId);
-        allow create, update, delete: if false;
-      }
+        allow get: if isSignedIn() && (isSelf(uid) || isRoomMember(roomId));
+        allow list: if isRoomMember(roomId);
 
-      // Rounds subcollection: readable by members; server-managed mutations only
-      match /rounds/{roundNumber} {
-        allow get, list: if isRoomMember(roomId);
-        allow create, update, delete: if false;
+        allow create: if isSelf(uid)
+          && incoming().keys().hasOnly([
+            'uid',
+            'nickname',
+            'isHost',
+            'connectionState',
+            'lastSeenAt',
+            'disconnectedAt',
+            'score',
+            'joinedAt'
+          ])
+          && incoming().uid == request.auth.uid
+          && isValidNickname(incoming().nickname)
+          && incoming().connectionState == 'connected'
+          && incoming().score == 0
+          && incoming().disconnectedAt == null
+          && incoming().lastSeenAt == request.time
+          && incoming().joinedAt == request.time
+          && existsAfter(/databases/$(database)/documents/rooms/$(roomId))
+          && request.auth.uid in getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.memberUids
+          && incoming().isHost == (uid == getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.hostUid);
 
-        // Player answer drafts / submissions
-        match /submissions/{uid} {
-          // Players can always read their own submission; others can read only after round locks
-          allow get, list: if isRoomMember(roomId) && (
-            isSelf(uid)
-            || roundDoc(roomId, roundNumber).data.status in ['locked', 'voting', 'results']
+        allow update: if isSignedIn()
+          && incoming().uid == existing().uid
+          && incoming().joinedAt == existing().joinedAt
+          && (
+            // 1. Self heartbeat / reconnect / nickname update
+            (
+              isSelf(uid)
+              && isRoomMember(roomId)
+              && isValidNickname(incoming().nickname)
+              && incoming().connectionState == 'connected'
+              && incoming().disconnectedAt == null
+              && incoming().lastSeenAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'nickname', 'connectionState', 'lastSeenAt', 'disconnectedAt'
+              ])
+            ) ||
+            // 2. Self leave room
+            (
+              isSelf(uid)
+              && incoming().connectionState == 'removed'
+              && incoming().isHost == false
+              && incoming().disconnectedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'connectionState', 'isHost', 'disconnectedAt'
+              ])
+            ) ||
+            // 3. Host kicks player
+            (
+              roomDoc(roomId).data.hostUid == request.auth.uid
+              && isRoomMember(roomId)
+              && incoming().connectionState == 'removed'
+              && incoming().isHost == false
+              && incoming().disconnectedAt == request.time
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'connectionState', 'isHost', 'disconnectedAt'
+              ])
+            ) ||
+            // 4. Departing host transfers host role to next active player
+            (
+              roomDoc(roomId).data.hostUid == request.auth.uid
+              && getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.hostUid == uid
+              && incoming().isHost == true
+              && incoming().diff(existing()).affectedKeys().hasOnly(['isHost'])
+            ) ||
+            // 5. Winner score +1 strictly coupled to room voting/locked -> results/finished transition
+            (
+              isRoomMember(roomId)
+              && roomDoc(roomId).data.status in ['voting', 'locked']
+              && getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.status in ['results', 'finished']
+              && incoming().score == existing().score + 1
+              && incoming().diff(existing()).affectedKeys().hasOnly(['score'])
+            ) ||
+            // 6. Host resets scores to 0 on Play Again
+            (
+              roomDoc(roomId).data.hostUid == request.auth.uid
+              && roomDoc(roomId).data.status == 'finished'
+              && getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.status == 'lobby'
+              && incoming().score == 0
+              && incoming().diff(existing()).affectedKeys().hasOnly(['score'])
+            )
           );
 
-          // Players can write ONLY their own draft answers, ONLY while the round is actively playing,
-          // and cannot forge server validation/winner fields.
-          allow create, update: if isSelf(uid)
-            && isRoomMember(roomId)
-            && roundDoc(roomId, roundNumber).data.status in ['countdown', 'playing']
-            && request.time >= roundDoc(roomId, roundNumber).data.countdownEndAt
-            && roundDoc(roomId, roundNumber).data.lockedAt == null
-            && request.resource.data.keys().hasOnly([
-              'uid',
-              'country',
-              'animal',
-              'name',
-              'object',
-              'updatedAt',
-              'autoValid',
-              'isWinner',
-              'finishOrder'
-            ])
-            && request.resource.data.uid == request.auth.uid
-            && isValidAnswerField(request.resource.data.country)
-            && isValidAnswerField(request.resource.data.animal)
-            && isValidAnswerField(request.resource.data.name)
-            && isValidAnswerField(request.resource.data.object)
-            && request.resource.data.autoValid == false
-            && request.resource.data.isWinner == false
-            && request.resource.data.finishOrder == 0
-            && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
 
-          allow delete: if false;
+      // Rounds subcollection
+      match /rounds/{roundNumber} {
+        allow get, list: if isRoomMember(roomId);
+
+        allow create: if isRoomMember(roomId)
+          && roomDoc(roomId).data.hostUid == request.auth.uid
+          && incoming().keys().hasOnly([
+            'roundNumber',
+            'letter',
+            'status',
+            'countdownStartAt',
+            'countdownEndAt',
+            'lockedAt',
+            'votingEndAt',
+            'finishedCount',
+            'firstFinisherUid',
+            'winnerUid',
+            'resolutionReason'
+          ])
+          && incoming().roundNumber is int
+          && incoming().roundNumber >= 1
+          && incoming().roundNumber <= 20
+          && incoming().letter is string
+          && incoming().letter.size() >= 1
+          && incoming().letter.size() <= 4
+          && incoming().status == 'countdown'
+          && incoming().countdownStartAt == request.time
+          && incoming().countdownEndAt is timestamp
+          && incoming().lockedAt == null
+          && incoming().votingEndAt == null
+          && incoming().finishedCount == 0
+          && incoming().firstFinisherUid == null
+          && incoming().winnerUid == null
+          && incoming().resolutionReason == null;
+
+        allow update: if isRoomMember(roomId)
+          && existing().status != 'results'
+          && incoming().roundNumber == existing().roundNumber
+          && incoming().letter == existing().letter
+          && incoming().countdownStartAt == existing().countdownStartAt
+          && incoming().countdownEndAt == existing().countdownEndAt
+          && (
+            // 1. First valid finisher locks round / subsequent finishers increment finishedCount
+            (
+              existing().status in ['countdown', 'playing', 'locked', 'voting']
+              && incoming().status == 'voting'
+              && incoming().finishedCount is int
+              && incoming().finishedCount >= existing().finishedCount
+              && incoming().finishedCount <= 5
+              && (existing().firstFinisherUid == null || incoming().firstFinisherUid == existing().firstFinisherUid)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'lockedAt', 'votingEndAt', 'firstFinisherUid', 'finishedCount'
+              ])
+            ) ||
+            // 2. Finalize voting into terminal results state
+            (
+              existing().status in ['locked', 'voting']
+              && incoming().status == 'results'
+              && incoming().resolutionReason in ['first_valid', 'fallback_valid', 'no_valid_answers']
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'winnerUid', 'resolutionReason'
+              ])
+            )
+          );
+
+        allow delete: if isRoomMember(roomId)
+          && roomDoc(roomId).data.hostUid == request.auth.uid
+          && roomDoc(roomId).data.status == 'finished';
+
+        // Player answer drafts / submissions (anti-peek enforced until round locks or room finishes)
+        match /submissions/{uid} {
+          allow get: if isRoomMember(roomId) && (
+            isSelf(uid)
+            || roundDoc(roomId, roundNumber).data.status in ['locked', 'voting', 'results']
+            || roomDoc(roomId).data.status == 'finished'
+          );
+          allow list: if isRoomMember(roomId) && (
+            roundDoc(roomId, roundNumber).data.status in ['locked', 'voting', 'results']
+            || roomDoc(roomId).data.status == 'finished'
+          );
+
+          allow create, update: if (
+            // Author creates or updates own submission before voting ends (cannot forge isWinner)
+            (
+              isSelf(uid)
+              && isRoomMember(roomId)
+              && roundDoc(roomId, roundNumber).data.status in ['countdown', 'playing', 'locked', 'voting']
+              && incoming().keys().hasOnly([
+                'uid',
+                'country',
+                'animal',
+                'name',
+                'object',
+                'submittedAt',
+                'finishOrder',
+                'autoValid',
+                'fieldStatus',
+                'isWinner'
+              ])
+              && incoming().uid == request.auth.uid
+              && isValidAnswerField(incoming().country)
+              && isValidAnswerField(incoming().animal)
+              && isValidAnswerField(incoming().name)
+              && isValidAnswerField(incoming().object)
+              && incoming().finishOrder is int
+              && incoming().finishOrder >= 0
+              && incoming().finishOrder <= 5
+              && incoming().autoValid is bool
+              && incoming().fieldStatus is map
+              && incoming().isWinner == false
+              && incoming().submittedAt == request.time
+            ) ||
+            // Voting tally resolution updates fieldStatus and isWinner atomically with round -> results
+            (
+              resource != null
+              && isRoomMember(roomId)
+              && roundDoc(roomId, roundNumber).data.status in ['locked', 'voting']
+              && getAfter(/databases/$(database)/documents/rooms/$(roomId)/rounds/$(roundNumber)).data.status == 'results'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['fieldStatus', 'isWinner'])
+              && incoming().fieldStatus is map
+              && incoming().isWinner is bool
+            )
+          );
+
+          allow delete: if isRoomMember(roomId)
+            && roomDoc(roomId).data.hostUid == request.auth.uid
+            && roomDoc(roomId).data.status == 'finished';
         }
 
-        // Votes subcollection: readable by members; server-managed via castVote Cloud Function
+        // Votes subcollection: readable by members; each member writes only their own vote document
         match /votes/{voterUid} {
           allow get, list: if isRoomMember(roomId);
-          allow create, update, delete: if false;
+
+          allow create, update: if isSelf(voterUid)
+            && isRoomMember(roomId)
+            && roundDoc(roomId, roundNumber).data.status in ['locked', 'voting']
+            && incoming().keys().hasOnly(['voterUid', 'rejections', 'updatedAt'])
+            && incoming().voterUid == request.auth.uid
+            && incoming().rejections is map
+            && !(request.auth.uid in incoming().rejections.keys())
+            && incoming().updatedAt == request.time;
+
+          allow delete: if isRoomMember(roomId)
+            && roomDoc(roomId).data.hostUid == request.auth.uid
+            && roomDoc(roomId).data.status == 'finished';
         }
       }
     }

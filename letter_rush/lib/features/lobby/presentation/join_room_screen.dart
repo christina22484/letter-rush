@@ -190,7 +190,9 @@ class _QrScannerSheetState extends State<_QrScannerSheet> {
                 if (_handled) {
                   return;
                 }
-                final raw = capture.barcodes.firstOrNull?.rawValue;
+                final raw = capture.barcodes.isEmpty
+                    ? null
+                    : capture.barcodes.first.rawValue;
                 if (raw != null && raw.isNotEmpty) {
                   _handled = true;
                   Navigator.of(context).pop(raw);

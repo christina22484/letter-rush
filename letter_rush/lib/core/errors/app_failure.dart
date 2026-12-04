@@ -1,4 +1,4 @@
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../l10n/app_localizations.dart';
 
@@ -26,7 +26,7 @@ sealed class AppFailure implements Exception {
     if (error is AppFailure) {
       return error;
     }
-    if (error is FirebaseFunctionsException) {
+    if (error is FirebaseException) {
       final msg = error.message?.toLowerCase() ?? '';
       return switch (error.code) {
         'unavailable' || 'deadline-exceeded' => const NetworkFailure(),
