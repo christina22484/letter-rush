@@ -6,6 +6,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app.dart';
 import 'core/config/app_logger.dart';
@@ -20,10 +21,25 @@ import 'firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Disable verbose framework logs in release builds.
-  if (kReleaseMode) {
-    debugPrint = (String? message, {int? wrapWidth}) {};
+  if (kIsWeb) {
+    setUrlStrategy(const HashUrlStrategy());
   }
+
+  FlutterError.onError = (FlutterErrorDetails details) {
+    AppLogger.error('FlutterError', details.exception, details.stack);
+    if (!kIsWeb) {
+      unawaited(FirebaseCrashlytics.instance.recordFlutterFatalError(details));
+    }
+  };
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    AppLogger.error('UncaughtError', error, stack);
+    if (!kIsWeb) {
+      unawaited(
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
+      );
+    }
+    return true;
+  };
 
   try {
     await Firebase.initializeApp(
@@ -40,22 +56,13 @@ Future<void> main() async {
             ? AppleProvider.appAttestWithDeviceCheckFallback
             : AppleProvider.debug,
       );
-
-      FlutterError.onError =
-          FirebaseCrashlytics.instance.recordFlutterFatalError;
-      PlatformDispatcher.instance.onError = (error, stack) {
-        unawaited(
-          FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
-        );
-        return true;
-      };
     } else if (recaptchaSiteKey.isNotEmpty) {
       await FirebaseAppCheck.instance.activate(
         webProvider: ReCaptchaV3Provider(recaptchaSiteKey),
       );
     }
-  } catch (error) {
-    AppLogger.warn('Bootstrap', 'Firebase initialization skipped or deferred');
+  } catch (error, stack) {
+    AppLogger.error('Bootstrap', error, stack);
   }
 
   final container = ProviderContainer();

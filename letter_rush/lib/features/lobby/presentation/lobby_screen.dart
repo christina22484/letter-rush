@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../core/config/app_logger.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/errors/app_failure.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/route_guard_state.dart';
 import '../../../core/theme/responsive.dart';
@@ -42,7 +44,15 @@ class LobbyScreen extends ConsumerWidget {
       body: ResponsiveBody(
         child: roomAsync.when(
           loading: () => AppLoadingView(message: l10n.commonLoading),
-          error: (_, __) => AppStatusStateView.error(context),
+          error: (error, stack) {
+            AppLogger.error('LobbyRoomStream', error, stack);
+            return AppStatusStateView.error(
+              context,
+              message: AppFailure.fromException(error).localizedMessage(l10n),
+              onRetry: () =>
+                  ref.read(roomControllerProvider.notifier).leaveRoom(roomId),
+            );
+          },
           data: (room) {
             if (room == null) {
               return AppStatusStateView.error(
@@ -55,7 +65,15 @@ class LobbyScreen extends ConsumerWidget {
 
             return playersAsync.when(
               loading: () => AppLoadingView(message: l10n.commonLoading),
-              error: (_, __) => AppStatusStateView.error(context),
+              error: (error, stack) {
+                AppLogger.error('LobbyPlayersStream', error, stack);
+                return AppStatusStateView.error(
+                  context,
+                  message: AppFailure.fromException(error).localizedMessage(l10n),
+                  onRetry: () =>
+                      ref.read(roomControllerProvider.notifier).leaveRoom(roomId),
+                );
+              },
               data: (players) {
                 final activePlayers =
                     players.where((p) => p.isActive).toList(growable: false);

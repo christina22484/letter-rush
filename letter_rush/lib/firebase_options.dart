@@ -38,19 +38,14 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const String _webAppId = String.fromEnvironment(
-    'FIREBASE_WEB_APP_ID',
-    defaultValue: '1:158033469192:web:0000000000000000000000',
-  );
-
   static const String _iosAppId = String.fromEnvironment(
     'FIREBASE_IOS_APP_ID',
     defaultValue: '1:158033469192:ios:0000000000000000000000',
   );
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBoO4wvs4MS4TBEB5J3tGaG5WvQ7bcjvvU',
-    appId: _webAppId,
+    apiKey: 'AIzaSyCXN7CygFwBoxIMdkRCyddbePVXbyqBWSA',
+    appId: '1:158033469192:web:b28a6375de0094ab4896bd',
     messagingSenderId: '158033469192',
     projectId: 'gen-lang-client-0949049276',
     authDomain: 'gen-lang-client-0949049276.firebaseapp.com',

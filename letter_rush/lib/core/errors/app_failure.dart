@@ -18,7 +18,9 @@ sealed class AppFailure implements Exception {
       BlockedFromRoomFailure() => l10n.joinRoomBlocked,
       ValidationFailure(:final customMessage) =>
         customMessage ?? l10n.statusErrorGeneric,
-      GenericFailure() => l10n.statusErrorGeneric,
+      GenericFailure(:final details) => details != null && details.isNotEmpty
+          ? '${l10n.statusErrorGeneric}\n$details'
+          : l10n.statusErrorGeneric,
     };
   }
 
@@ -30,17 +32,20 @@ sealed class AppFailure implements Exception {
       final msg = error.message?.toLowerCase() ?? '';
       return switch (error.code) {
         'unavailable' || 'deadline-exceeded' => const NetworkFailure(),
-        'not-found' => const RoomNotFoundFailure(),
+        'not-found' when !msg.contains('database') =>
+          const RoomNotFoundFailure(),
         'resource-exhausted' when msg.contains('full') => const RoomFullFailure(),
         'permission-denied' when msg.contains('blocked') =>
           const BlockedFromRoomFailure(),
         'failed-precondition' when msg.contains('already') =>
           const GameInProgressFailure(),
         'invalid-argument' => ValidationFailure(error.message),
-        _ => const GenericFailure(),
+        _ => GenericFailure(
+            '[${error.plugin}/${error.code}] ${error.message ?? error.toString()}',
+          ),
       };
     }
-    return const GenericFailure();
+    return GenericFailure(error.toString());
   }
 }
 
@@ -70,5 +75,6 @@ class ValidationFailure extends AppFailure {
 }
 
 class GenericFailure extends AppFailure {
-  const GenericFailure() : super('generic');
+  const GenericFailure([this.details]) : super('generic');
+  final String? details;
 }

@@ -18,4 +18,12 @@ abstract final class AppLogger {
       debugPrint('[WARN][$tag] $message');
     }
   }
+
+  /// Emits error details to the console across all build modes.
+  static void error(String tag, Object error, [StackTrace? stackTrace]) {
+    debugPrint('[ERROR][$tag] $error');
+    if (stackTrace != null) {
+      debugPrint('$stackTrace');
+    }
+  }
 }

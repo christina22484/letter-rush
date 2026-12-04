@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/config/app_logger.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/router/app_routes.dart';
@@ -137,8 +138,15 @@ class RoomController extends StateNotifier<RoomActionState> {
     _roomSubscription = _roomRepository.watchRoom(roomId).listen(
       (room) {
         if (room == null) {
+          AppLogger.error(
+            'RoomWatch',
+            'Room document $roomId returned null or was deleted',
+          );
+          state = state.copyWith(
+            isBusy: false,
+            failure: const RoomNotFoundFailure(),
+          );
           _detachRoomListeners();
-          _routeGuard.clearActiveRoom();
           return;
         }
         final blocked = uid != null && room.blockedUids.contains(uid);
@@ -157,9 +165,20 @@ class RoomController extends StateNotifier<RoomActionState> {
           isBlocked: false,
         );
       },
-      onError: (_) {
+      onError: (Object error, StackTrace stack) {
+        AppLogger.error('RoomWatch', error, stack);
+        unawaited(
+          _ref.read(telemetryServiceProvider).recordError(
+                error,
+                stack,
+                reason: 'watch_room',
+              ),
+        );
+        state = state.copyWith(
+          isBusy: false,
+          failure: AppFailure.fromException(error),
+        );
         _detachRoomListeners();
-        _routeGuard.clearActiveRoom();
       },
     );
 
@@ -193,7 +212,8 @@ class RoomController extends StateNotifier<RoomActionState> {
     try {
       await _roomRepository.startGame(roomId);
       state = state.copyWith(isBusy: false);
-    } catch (error) {
+    } catch (error, stack) {
+      AppLogger.error('StartGame', error, stack);
       state = state.copyWith(
         isBusy: false,
         failure: AppFailure.fromException(error),
@@ -206,7 +226,8 @@ class RoomController extends StateNotifier<RoomActionState> {
     try {
       await _roomRepository.kickPlayer(roomId: roomId, targetUid: targetUid);
       state = state.copyWith(isBusy: false);
-    } catch (error) {
+    } catch (error, stack) {
+      AppLogger.error('KickPlayer', error, stack);
       state = state.copyWith(
         isBusy: false,
         failure: AppFailure.fromException(error),
@@ -219,7 +240,8 @@ class RoomController extends StateNotifier<RoomActionState> {
     try {
       await _roomRepository.playAgain(roomId);
       state = state.copyWith(isBusy: false);
-    } catch (error) {
+    } catch (error, stack) {
+      AppLogger.error('PlayAgain', error, stack);
       state = state.copyWith(
         isBusy: false,
         failure: AppFailure.fromException(error),
@@ -232,8 +254,8 @@ class RoomController extends StateNotifier<RoomActionState> {
     _routeGuard.clearActiveRoom();
     try {
       await _roomRepository.leaveRoom(roomId);
-    } catch (_) {
-      // Local exit succeeds even if network drops during leave.
+    } catch (error, stack) {
+      AppLogger.error('LeaveRoom', error, stack);
     }
   }
 

@@ -39,9 +39,7 @@ class FirebaseTelemetryService implements TelemetryService {
     StackTrace stack, {
     String? reason,
   }) async {
-    if (kDebugMode) {
-      AppLogger.warn('Telemetry', reason ?? 'Non-fatal error');
-    }
+    AppLogger.error(reason ?? 'Telemetry', error, stack);
     try {
       await _crashlytics?.recordError(error, stack, reason: reason);
     } catch (_) {
@@ -51,8 +49,14 @@ class FirebaseTelemetryService implements TelemetryService {
 }
 
 final telemetryServiceProvider = Provider<TelemetryService>((ref) {
+  FirebaseAnalytics? analytics;
+  try {
+    analytics = FirebaseAnalytics.instance;
+  } catch (error, stack) {
+    AppLogger.error('TelemetryInit', error, stack);
+  }
   return FirebaseTelemetryService(
-    analytics: FirebaseAnalytics.instance,
+    analytics: analytics,
     crashlytics: kIsWeb ? null : FirebaseCrashlytics.instance,
   );
 });

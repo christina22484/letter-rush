@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/state_views.dart';
 import '../application/room_controller.dart';
@@ -22,11 +24,15 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
   bool _includeHardLetters = false;
 
   Future<void> _create() async {
-    await ref.read(roomControllerProvider.notifier).createRoom(
-          gameLanguage: _gameLanguage,
-          totalRounds: _rounds,
-          includeHardLetters: _includeHardLetters,
-        );
+    final roomId =
+        await ref.read(roomControllerProvider.notifier).createRoom(
+              gameLanguage: _gameLanguage,
+              totalRounds: _rounds,
+              includeHardLetters: _includeHardLetters,
+            );
+    if (roomId != null && mounted) {
+      context.go(AppRoutes.lobby(roomId));
+    }
   }
 
   @override
@@ -107,10 +113,16 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
               ),
               if (roomState.failure != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  roomState.failure!.localizedMessage(l10n),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.error,
+                Card(
+                  color: theme.colorScheme.errorContainer,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.all(12),
+                    child: SelectableText(
+                      roomState.failure!.localizedMessage(l10n),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
                   ),
                 ),
               ],

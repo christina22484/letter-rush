@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/state_views.dart';
 import '../application/room_controller.dart';
@@ -35,7 +37,11 @@ class _JoinRoomScreenState extends ConsumerState<JoinRoomScreen> {
       return;
     }
     setState(() => _localError = null);
-    await ref.read(roomControllerProvider.notifier).joinRoom(code);
+    final roomId =
+        await ref.read(roomControllerProvider.notifier).joinRoom(code);
+    if (roomId != null && mounted) {
+      context.go(AppRoutes.lobby(roomId));
+    }
   }
 
   Future<void> _promptQrScanner() async {

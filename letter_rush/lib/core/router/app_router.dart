@@ -13,6 +13,7 @@ import '../../features/results/presentation/final_results_screen.dart';
 import '../../features/results/presentation/round_results_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/voting/presentation/voting_screen.dart';
+import '../config/app_logger.dart';
 import '../widgets/state_views.dart';
 import 'app_routes.dart';
 import 'route_guard_state.dart';
@@ -48,7 +49,18 @@ String? evaluateRouteRedirect({
     return AppRoutes.home;
   }
 
-  // 4. Guard all room-scoped routes against unjoined/blocked/out-of-phase deep links.
+  // 4. Redirect away from room entry screens once joined into an active room.
+  if ((location == AppRoutes.createRoom || location == AppRoutes.joinRoom) &&
+      guard.activeRoomId != null &&
+      guard.activeRoomPhase != null &&
+      !guard.isBlockedFromActiveRoom) {
+    return AppRoutes.pathForRoomPhase(
+      guard.activeRoomId!,
+      guard.activeRoomPhase!,
+    );
+  }
+
+  // 5. Guard all room-scoped routes against unjoined/blocked/out-of-phase deep links.
   if (location.startsWith('/room/')) {
     final segments = Uri.tryParse(location)?.pathSegments ?? const <String>[];
     if (segments.length < 3) {
@@ -87,9 +99,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       );
     },
     errorBuilder: (BuildContext context, GoRouterState state) {
+      if (state.error != null) {
+        AppLogger.error('Router', state.error!);
+      }
       return Scaffold(
         body: AppStatusStateView.error(
           context,
+          message: state.error?.toString(),
           onRetry: () => context.go(AppRoutes.home),
         ),
       );
