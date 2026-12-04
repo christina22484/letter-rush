@@ -1,0 +1,11 @@
+{
+  "name": "Letter Rush",
+  "short_name": "Letter Rush",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#006874",
+  "description": "Letter Rush — Real-time bilingual (English & Arabic) multiplayer word game.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}

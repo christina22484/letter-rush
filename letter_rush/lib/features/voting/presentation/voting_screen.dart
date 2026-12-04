@@ -7,10 +7,10 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/route_guard_state.dart';
 import '../../../core/theme/responsive.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../game/application/game_controller.dart';
+import '../../game/domain/game_models.dart';
 import '../../lobby/application/room_controller.dart';
 import '../../settings/presentation/report_player_dialog.dart';
-import '../application/game_controller.dart';
-import '../domain/game_models.dart';
 
 /// 10-second peer review screen where players can tap Reject on questionable
 /// Animal, Name, or Object answers from other players.
@@ -179,8 +179,8 @@ class _VotingScreenState extends ConsumerState<VotingScreen> {
                                 final sub = others[index];
                                 final playerName =
                                     namesByUid[sub.uid] ?? 'Player';
-                                final rejectedSet =
-                                    _localRejections[sub.uid] ?? const {};
+                                final rejectedSet = _localRejections[sub.uid] ??
+                                    const <VotableCategory>{};
 
                                 return Card(
                                   child: Padding(

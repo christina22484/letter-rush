@@ -52,10 +52,11 @@ class SecurePreferencesRepository implements PreferencesRepository {
   SecurePreferencesRepository({FlutterSecureStorage? storage})
       : _storage = storage ??
             const FlutterSecureStorage(
-              aOptions: AndroidOptions(encryptedSharedPreferences: true),
+              aOptions: AndroidOptions(),
               iOptions: IOSOptions(
                 accessibility: KeychainAccessibility.first_unlock_this_device,
               ),
+              webOptions: WebOptions(),
             );
 
   static const String _keyLocale = 'pref_ui_locale';

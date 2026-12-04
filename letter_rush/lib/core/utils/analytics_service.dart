@@ -53,6 +53,6 @@ class FirebaseTelemetryService implements TelemetryService {
 final telemetryServiceProvider = Provider<TelemetryService>((ref) {
   return FirebaseTelemetryService(
     analytics: FirebaseAnalytics.instance,
-    crashlytics: FirebaseCrashlytics.instance,
+    crashlytics: kIsWeb ? null : FirebaseCrashlytics.instance,
   );
 });
