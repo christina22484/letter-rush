@@ -1,0 +1,143 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function roomDoc(roomId) {
+      return get(/databases/$(database)/documents/rooms/$(roomId));
+    }
+
+    function playerDoc(roomId, uid) {
+      return get(/databases/$(database)/documents/rooms/$(roomId)/players/$(uid));
+    }
+
+    function isRoomMember(roomId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/rooms/$(roomId)/players/$(request.auth.uid))
+        && playerDoc(roomId, request.auth.uid).data.connectionState != 'removed'
+        && !(request.auth.uid in roomDoc(roomId).data.blockedUids);
+    }
+
+    function roundDoc(roomId, roundNumber) {
+      return get(/databases/$(database)/documents/rooms/$(roomId)/rounds/$(roundNumber));
+    }
+
+    function isValidAnswerField(value) {
+      return value is string && value.size() <= 40;
+    }
+
+    // Room code lookup index: server-only (prevents room enumeration)
+    match /roomCodes/{code} {
+      allow read, write: if false;
+    }
+
+    // Rate-limit counters: server-only
+    match /rateLimits/{key} {
+      allow read, write: if false;
+    }
+
+    // User preferences / deletion marker
+    match /users/{uid} {
+      allow read, write: if isSelf(uid);
+    }
+
+    // UGC moderation reports: create-only by verified room members
+    match /reports/{reportId} {
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+          'reporterUid',
+          'reportedUid',
+          'roomId',
+          'roundNumber',
+          'reason',
+          'contentExcerpt',
+          'createdAt'
+        ])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.reportedUid is string
+        && request.resource.data.reportedUid != request.auth.uid
+        && request.resource.data.roomId is string
+        && isRoomMember(request.resource.data.roomId)
+        && request.resource.data.roundNumber is int
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 3
+        && request.resource.data.reason.size() <= 300
+        && request.resource.data.contentExcerpt is string
+        && request.resource.data.contentExcerpt.size() <= 200
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // Rooms: readable only by joined, non-blocked players; never listable or client-writable
+    match /rooms/{roomId} {
+      allow get: if isRoomMember(roomId);
+      allow list: if false;
+      allow create, update, delete: if false;
+
+      // Players subcollection: readable by members; server-managed mutations only
+      match /players/{uid} {
+        allow get, list: if isRoomMember(roomId);
+        allow create, update, delete: if false;
+      }
+
+      // Rounds subcollection: readable by members; server-managed mutations only
+      match /rounds/{roundNumber} {
+        allow get, list: if isRoomMember(roomId);
+        allow create, update, delete: if false;
+
+        // Player answer drafts / submissions
+        match /submissions/{uid} {
+          // Players can always read their own submission; others can read only after round locks
+          allow get, list: if isRoomMember(roomId) && (
+            isSelf(uid)
+            || roundDoc(roomId, roundNumber).data.status in ['locked', 'voting', 'results']
+          );
+
+          // Players can write ONLY their own draft answers, ONLY while the round is actively playing,
+          // and cannot forge server validation/winner fields.
+          allow create, update: if isSelf(uid)
+            && isRoomMember(roomId)
+            && roundDoc(roomId, roundNumber).data.status in ['countdown', 'playing']
+            && request.time >= roundDoc(roomId, roundNumber).data.countdownEndAt
+            && roundDoc(roomId, roundNumber).data.lockedAt == null
+            && request.resource.data.keys().hasOnly([
+              'uid',
+              'country',
+              'animal',
+              'name',
+              'object',
+              'updatedAt',
+              'autoValid',
+              'isWinner',
+              'finishOrder'
+            ])
+            && request.resource.data.uid == request.auth.uid
+            && isValidAnswerField(request.resource.data.country)
+            && isValidAnswerField(request.resource.data.animal)
+            && isValidAnswerField(request.resource.data.name)
+            && isValidAnswerField(request.resource.data.object)
+            && request.resource.data.autoValid == false
+            && request.resource.data.isWinner == false
+            && request.resource.data.finishOrder == 0
+            && request.resource.data.updatedAt == request.time;
+
+          allow delete: if false;
+        }
+
+        // Votes subcollection: readable by members; server-managed via castVote Cloud Function
+        match /votes/{voterUid} {
+          allow get, list: if isRoomMember(roomId);
+          allow create, update, delete: if false;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+/* Copy into ios/Runner/en.lproj/InfoPlist.strings */
+"CFBundleDisplayName" = "Letter Rush";
+"CFBundleName" = "Letter Rush";
+"NSCameraUsageDescription" = "Letter Rush uses your camera solely to scan a friend's room QR code. No photos or videos are stored.";

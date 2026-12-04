@@ -1,0 +1,6 @@
+{
+  "name": "Letter Rush",
+  "description": "Real-time multiplayer word game based on the classic Arabic categories game (Country, Animal, Name, Object).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,177 @@
+<resources>
+    <string name="app_name">سباق الحروف</string>
+    <string name="app_tagline">لعبة كلمات جماعية سريعة باللغتين</string>
+    <string name="app_classic_subtitle">بلاد • حيوان • اسم • جماد</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="auth_welcome_title">جاهز للسباق؟</string>
+    <string name="auth_welcome_subtitle">سجّل الدخول بحساب جوجل لإنشاء أو الانضمام إلى غرف من ٢ إلى ٥ لاعبين.</string>
+    <string name="auth_sign_in_google">تسجيل الدخول عبر جوجل</string>
+    <string name="auth_signing_in">جارٍ تسجيل الدخول…</string>
+    <string name="auth_age_gate">أؤكد أن عمري ١٣ عاماً أو أكثر</string>
+    <string name="auth_age_gate_hint">مطلوب للانضمام إلى الغرف الجماعية وإرسال الإجابات.</string>
+    <string name="auth_nickname_label">الاسم المستعار</string>
+    <string name="auth_nickname_hint">من ٢ إلى ٢٠ حرفاً، يظهر للاعبين</string>
+    <string name="auth_save_profile">حفظ ومتابعة</string>
+    <string name="auth_error_age_required">يرجى تأكيد أن عمرك ١٣ عاماً أو أكثر للمتابعة.</string>
+    <string name="auth_error_nickname_invalid">اختر اسماً مستعاراً لائقاً (من ٢ إلى ٢٠ حرفاً).</string>
+
+    <!-- Home -->
+    <string name="home_greeting">أهلاً، %1$s</string>
+    <string name="home_hero_badge">٢–٥ لاعبين • مباشر</string>
+    <string name="home_hero_title">حرف واحد. أربع إجابات. الأسرع يفوز.</string>
+    <string name="home_create_room">إنشاء غرفة</string>
+    <string name="home_create_room_desc">اختر اللغة وعدد الجولات وادعُ أصدقاءك</string>
+    <string name="home_join_room">انضمام لغرفة</string>
+    <string name="home_join_room_desc">أدخل رمز الغرفة المكون من ٦ أحرف</string>
+    <string name="home_how_to_play">طريقة اللعب</string>
+    <string name="home_rule_1">١. ينشئ المضيف غرفة خاصة ويشارك الرمز المكون من ٦ أحرف أو رمز QR.</string>
+    <string name="home_rule_2">٢. يرى الجميع نفس الحرف بعد عد تنازلي ٣-٢-١ ويملأون: بلاد، حيوان، اسم، جماد.</string>
+    <string name="home_rule_3">٣. اضغط انتهيت! أولاً لإغلاق الإجابات. يراجع اللاعبون الحيوان والاسم والجماد لمدة ١٠ ثوانٍ.</string>
+    <string name="home_settings">الإعدادات</string>
+    <string name="home_sign_out">تسجيل الخروج</string>
+
+    <!-- Create Room -->
+    <string name="create_room_title">إنشاء غرفة خاصة</string>
+    <string name="create_room_letter_language">أبجدية حروف اللعب</string>
+    <string name="create_room_lang_english">الإنجليزية (A–Z)</string>
+    <string name="create_room_lang_arabic">العربية (أ–ي)</string>
+    <string name="create_room_rounds_label">عدد الجولات: %1$d</string>
+    <string name="create_room_hard_letters_title">تضمين الحروف الصعبة</string>
+    <string name="create_room_hard_letters_en">تضمين X و Q و Z في قائمة الحروف</string>
+    <string name="create_room_hard_letters_ar">تضمين ظ و ض و غ و ث في قائمة الحروف</string>
+    <string name="create_room_button">فتح ردهة الغرفة</string>
+    <string name="create_room_creating">جارٍ فتح الغرفة…</string>
+
+    <!-- Join Room -->
+    <string name="join_room_title">الانضمام إلى غرفة</string>
+    <string name="join_room_subtitle">أدخل الرمز المكون من ٦ أحرف الذي شاركه المضيف.</string>
+    <string name="join_room_code_label">رمز الغرفة</string>
+    <string name="join_room_code_hint">مثال: A7K9P2</string>
+    <string name="join_room_button">دخول الردهة</string>
+    <string name="join_room_joining">جارٍ الانضمام…</string>
+    <string name="join_room_error_code_length">أدخل رمز غرفة صحيحاً مكوناً من ٦ أحرف.</string>
+    <string name="join_room_error_not_found">لم يتم العثور على غرفة نشطة بهذا الرمز.</string>
+    <string name="join_room_error_full">هذه الغرفة ممتلئة بالفعل (٥ لاعبين).</string>
+    <string name="join_room_error_started">بدأت هذه اللعبة بالفعل.</string>
+    <string name="join_room_error_blocked">لا يمكنك الانضمام إلى هذه الغرفة.</string>
+
+    <!-- Lobby -->
+    <string name="lobby_title">ردهة الغرفة</string>
+    <string name="lobby_code_label">رمز الغرفة</string>
+    <string name="lobby_copy_code">نسخ</string>
+    <string name="lobby_code_copied">تم نسخ رمز الغرفة</string>
+    <string name="lobby_share_invite">مشاركة</string>
+    <string name="lobby_share_message">انضم إلى غرفتي في سباق الحروف! الرمز: %1$s</string>
+    <string name="lobby_qr_desc">رمز QR للغرفة %1$s</string>
+    <string name="lobby_qr_caption">امسح الرمز أو أدخل %1$s</string>
+    <string name="lobby_players_header">اللاعبون (%1$d / 5)</string>
+    <string name="lobby_host_badge">المضيف</string>
+    <string name="lobby_you_badge">أنت</string>
+    <string name="lobby_need_more_players">بانتظار لاعبين فأكثر (أو جرّب المعاينة الفردية أدناه)</string>
+    <string name="lobby_ready_to_start">جاهز! %1$d لاعبين في الردهة</string>
+    <string name="lobby_waiting_for_host">بانتظار بدء المضيف للعبة…</string>
+    <string name="lobby_start_game">بدء اللعب</string>
+    <string name="lobby_preview_solo">معاينة فردية (لاعب واحد)</string>
+    <string name="lobby_starting">جارٍ البدء…</string>
+    <string name="lobby_leave_room">مغادرة</string>
+    <string name="lobby_kick_player">طرد</string>
+    <string name="lobby_report_player">إبلاغ</string>
+    <string name="lobby_config_summary">%1$s • %2$d جولات</string>
+    <string name="lobby_hard_included">تشمل الحروف الصعبة</string>
+    <string name="lobby_hard_excluded">الحروف القياسية</string>
+
+    <!-- Game Screen -->
+    <string name="game_round_badge">الجولة %1$d / %2$d</string>
+    <string name="game_letter_label">الحرف</string>
+    <string name="game_countdown_title">استعد!</string>
+    <string name="game_countdown_subtitle">سيظهر الحرف خلال…</string>
+    <string name="game_finished_count">أنهى %1$d لاعب(ين)</string>
+    <string name="game_locked_banner">تم إغلاق الجولة! جارٍ حفظ الإجابات…</string>
+    <string name="game_proceed_voting">مراجعة الإجابات</string>
+    <string name="game_field_country">بلاد</string>
+    <string name="game_field_animal">حيوان</string>
+    <string name="game_field_name">اسم</string>
+    <string name="game_field_object">جماد</string>
+    <string name="game_finish_button">انتهيت!</string>
+    <string name="game_finishing">جارٍ الإغلاق…</string>
+    <string name="game_hint_starts_with">يبدأ بحرف %1$s (حرفان فأكثر)</string>
+    <string name="game_hint_country_match">دولة معتمدة</string>
+    <string name="game_hint_country_unmatched">غير موجودة في قائمة الدول</string>
+    <string name="game_hint_profanity">يرجى اختيار كلمة لائقة</string>
+    <string name="game_hint_valid">ممتاز</string>
+
+    <!-- Peer Voting Screen -->
+    <string name="voting_title">تصويت اللاعبين</string>
+    <string name="voting_timer_seconds">متبقي %1$d ث</string>
+    <string name="voting_subtitle">اضغط رفض على أي إجابة غير صحيحة في الحيوان أو الاسم أو الجماد. يتم التحقق من البلاد تلقائياً.</string>
+    <string name="voting_reject">رفض</string>
+    <string name="voting_rejected">مرفوضة</string>
+    <string name="voting_keep">صحيحة</string>
+    <string name="voting_auto_verified">دولة صحيحة</string>
+    <string name="voting_auto_invalid">غير صالحة</string>
+    <string name="voting_finish_early">احتساب وعرض النتائج</string>
+    <string name="voting_waiting_tally">جارٍ احتساب الأصوات…</string>
+    <string name="voting_no_other_submissions">لا توجد إجابات أخرى للمراجعة.</string>
+    <string name="voting_your_answers">إجابتك (تحقق تلقائي)</string>
+
+    <!-- Round Results Screen -->
+    <string name="results_title">نتائج الجولة %1$d</string>
+    <string name="results_winner_banner">فاز %1$s بالجولة!</string>
+    <string name="results_fallback_winner_banner">فاز %1$s كأقرب إجابة صالحة!</string>
+    <string name="results_no_winner_banner">لا يوجد فائز في هذه الجولة</string>
+    <string name="results_status_valid">صحيحة</string>
+    <string name="results_status_rejected">مرفوضة</string>
+    <string name="results_status_invalid">غير صالحة</string>
+    <string name="results_next_round">الحرف التالي</string>
+    <string name="results_final_standings">عرض الترتيب النهائي</string>
+    <string name="results_waiting_host">بانتظار متابعة المضيف…</string>
+    <string name="results_finish_order">#%1$d</string>
+
+    <!-- Final Results Screen -->
+    <string name="final_title">انتهت اللعبة</string>
+    <string name="final_winner_title">البطل: %1$s</string>
+    <string name="final_tie_title">تعادل في الصدارة!</string>
+    <string name="final_ended_insufficient">انتهت اللعبة مبكراً بسبب بقاء أقل من لاعبين.</string>
+    <string name="final_score_wins">%1$d فوز</string>
+    <string name="final_leaderboard">لوحة المتصدرين</string>
+    <string name="final_play_again">العب مجدداً</string>
+    <string name="final_leave">العودة للرئيسية</string>
+
+    <!-- Settings & Moderation -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_profile_section">الملف الشخصي</string>
+    <string name="settings_ui_language">لغة التطبيق</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_ar">العربية</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_theme_system">النظام</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_sound_effects">الأصوات والاهتزاز</string>
+    <string name="settings_legal_section">الأمان والخصوصية</string>
+    <string name="settings_privacy_policy">سياسة الخصوصية</string>
+    <string name="settings_privacy_body">تستخدم لعبة سباق الحروف تسجيل الدخول عبر جوجل وتحفظ اسمك المستعار وعضوية الغرف وإجابات الجولات وبلاغات الأمان في Cloud Firestore. يمكنك حذف بيانات ملفك في أي وقت عبر زر حذف بياناتي أدناه.</string>
+    <string name="settings_content_policy">إرشادات المجتمع</string>
+    <string name="settings_content_body">حافظ على لياقة الأسماء والإجابات بما يناسب اللاعبين بعمر ١٣ عاماً فأكثر. نستخدم تصفية الألفاظ النابية وتصويت اللاعبين وصلاحيات الطرد والحظر والإبلاغ للحفاظ على بيئة لعب ممتعة.</string>
+    <string name="settings_delete_data">حذف بياناتي</string>
+    <string name="settings_delete_confirm_title">حذف الملف الشخصي وتسجيل الخروج؟</string>
+    <string name="settings_delete_confirm_body">سيؤدي هذا إلى حذف ملفك الشخصي وإعداداتك وتسجيل خروجك.</string>
+    <string name="settings_delete_success">تم حذف بيانات ملفك الشخصي.</string>
+
+    <!-- Report Dialog & Common -->
+    <string name="report_dialog_title">الإبلاغ عن لاعب</string>
+    <string name="report_reason_label">السبب</string>
+    <string name="report_reason_offensive">اسم مستعار أو إجابة مسيئة</string>
+    <string name="report_reason_cheating">إزعاج أو تعطيل الغرفة</string>
+    <string name="report_submit">إرسال البلاغ</string>
+    <string name="report_sent">تم إرسال البلاغ. شكراً لمساعدتك في الحفاظ على أمان الغرف.</string>
+    <string name="common_cancel">إلغاء</string>
+    <string name="common_close">إغلاق</string>
+    <string name="common_confirm">تأكيد</string>
+    <string name="common_retry">إعادة المحاولة</string>
+    <string name="common_back">رجوع</string>
+    <string name="common_loading">جارٍ التحميل…</string>
+    <string name="common_error_generic">حدث خطأ ما. يرجى المحاولة مرة أخرى.</string>
+    <string name="common_reconnecting">جارٍ إعادة الاتصال بالغرفة…</string>
+</resources>

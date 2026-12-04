@@ -1,0 +1,4 @@
+<!-- Copy into android/app/src/main/res/values-ar/strings.xml -->
+<resources>
+    <string name="app_name">سباق الحروف</string>
+</resources>

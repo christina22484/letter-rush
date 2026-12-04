@@ -1,0 +1,4 @@
+<!-- Copy into android/app/src/main/res/values/strings.xml -->
+<resources>
+    <string name="app_name">Letter Rush</string>
+</resources>

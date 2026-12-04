@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing nickname, preferred UI language, and age confirmation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "nickname": { "type": "string", "description": "Player display nickname (2-20 chars)." },
+        "preferredUiLocale": { "type": "string", "enum": ["en", "ar"], "description": "Preferred UI locale." },
+        "ageConfirmed": { "type": "boolean", "description": "Whether the player confirmed 13+ age gate." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "nickname", "preferredUiLocale", "ageConfirmed", "createdAt", "updatedAt"]
+    },
+    "RoomCode": {
+      "title": "RoomCode",
+      "description": "Lookup index mapping a 6-character room code to a room document ID.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "6-character uppercase room code." },
+        "roomId": { "type": "string", "description": "Target room document ID." },
+        "hostUid": { "type": "string", "description": "UID of the current room host." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["code", "roomId", "hostUid", "createdAt", "updatedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Multiplayer Letter Rush room state, settings, and active member list (max 5 players).",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "6-character room code." },
+        "hostUid": { "type": "string", "description": "UID of the room host." },
+        "status": { "type": "string", "enum": ["lobby", "playing", "finished"], "description": "Current room phase." },
+        "gameLanguage": { "type": "string", "enum": ["en", "ar"], "description": "Letter alphabet language." },
+        "totalRounds": { "type": "integer", "description": "Number of rounds (1-20)." },
+        "includeHardLetters": { "type": "boolean", "description": "Whether hard letters are included." },
+        "currentRound": { "type": "integer", "description": "Current round number (0-20)." },
+        "usedLetters": { "type": "array", "description": "Letters already drawn in this game (max 28)." },
+        "playerCount": { "type": "integer", "description": "Active player count (0-5)." },
+        "memberUids": { "type": "array", "description": "Active member UIDs (max 5)." },
+        "blockedUids": { "type": "array", "description": "Blocked UIDs kicked by host (max 20)." },
+        "endReason": { "type": "string", "enum": ["", "completed", "insufficient_players", "host_ended"], "description": "Reason the game ended." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "code", "hostUid", "status", "gameLanguage", "totalRounds",
+        "includeHardLetters", "currentRound", "usedLetters", "playerCount",
+        "memberUids", "blockedUids", "endReason", "createdAt", "updatedAt"
+      ]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Active player profile, presence heartbeat, and round-wins score in a room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Player Firebase Auth UID." },
+        "nickname": { "type": "string", "description": "Player display nickname (2-20 chars)." },
+        "hostFlag": { "type": "boolean", "description": "Whether this player is currently the host." },
+        "connectionState": { "type": "string", "enum": ["online", "reconnecting", "offline"], "description": "Player presence state." },
+        "score": { "type": "integer", "description": "Total round wins (0-20)." },
+        "lastScoredRound": { "type": "integer", "description": "Last round number scored for this player (0-20)." },
+        "memberUids": { "type": "array", "description": "Denormalized room member UIDs (max 5)." },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp heartbeat (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "uid", "nickname", "hostFlag", "connectionState", "score",
+        "lastScoredRound", "memberUids", "joinedAt", "lastSeenAt", "updatedAt"
+      ]
+    },
+    "Round": {
+      "title": "Round",
+      "description": "Single round state including chosen letter, status, timestamps, and winner.",
+      "type": "object",
+      "properties": {
+        "roundNumber": { "type": "integer", "description": "1-based round index (1-20)." },
+        "letter": { "type": "string", "description": "Round letter (1-4 chars)." },
+        "status": { "type": "string", "enum": ["active", "locked", "voting", "results"], "description": "Round phase." },
+        "countdownSeconds": { "type": "integer", "description": "Countdown duration in seconds (0-10)." },
+        "votingSeconds": { "type": "integer", "description": "Voting duration in seconds (5-30)." },
+        "finishedCount": { "type": "integer", "description": "Count of players who tapped Finish (0-5)." },
+        "firstFinisherUid": { "type": "string", "description": "Optional UID of the first finisher." },
+        "winnerUid": { "type": "string", "description": "Optional UID of the round winner." },
+        "resolutionReason": { "type": "string", "enum": ["", "first_finisher", "fallback_finisher", "no_valid_answers", "skipped"], "description": "Round outcome explanation." },
+        "memberUids": { "type": "array", "description": "Denormalized room member UIDs (max 5)." },
+        "startedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "lockedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp when locked." },
+        "votingStartedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp when voting started." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "roundNumber", "letter", "status", "countdownSeconds", "votingSeconds",
+        "finishedCount", "resolutionReason", "memberUids", "startedAt", "createdAt", "updatedAt"
+      ]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Player answers for a round with auto-validation flags and anti-peek visibility.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Submitting player UID." },
+        "country": { "type": "string", "description": "Country answer." },
+        "animal": { "type": "string", "description": "Animal answer." },
+        "personName": { "type": "string", "description": "Name answer." },
+        "objectItem": { "type": "string", "description": "Object answer." },
+        "finishOrder": { "type": "integer", "description": "Finish order (0 if auto-flushed, 1-5 if pressed Finish)." },
+        "autoValid": { "type": "boolean", "description": "Whether all 4 answers passed local auto-validation." },
+        "countryValid": { "type": "boolean", "description": "Whether the country matched the catalog." },
+        "revealed": { "type": "boolean", "description": "True once round locks so peers can view for voting/results." },
+        "memberUids": { "type": "array", "description": "Denormalized room member UIDs (max 5)." },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "uid", "country", "animal", "personName", "objectItem",
+        "finishOrder", "autoValid", "countryValid", "revealed",
+        "memberUids", "submittedAt", "createdAt", "updatedAt"
+      ]
+    },
+    "Vote": {
+      "title": "Vote",
+      "description": "Peer rejection votes submitted by one player during the voting window.",
+      "type": "object",
+      "properties": {
+        "voterUid": { "type": "string", "description": "Voting player UID." },
+        "rejectedKeys": { "type": "array", "description": "Rejected answer keys in format '<uid>:<field>' (max 30)." },
+        "memberUids": { "type": "array", "description": "Denormalized room member UIDs (max 5)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["voterUid", "rejectedKeys", "memberUids", "createdAt", "updatedAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "User safety report against abusive nicknames or inappropriate round answers.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "description": "Reporter UID." },
+        "reportedUid": { "type": "string", "description": "Reported player UID." },
+        "roomId": { "type": "string", "description": "Room ID where incident occurred." },
+        "roundNumber": { "type": "integer", "description": "Round number (0-20)." },
+        "reason": { "type": "string", "description": "Report reason (3-120 chars)." },
+        "contentExcerpt": { "type": "string", "description": "Excerpt of reported content (max 160 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["reporterUid", "reportedUid", "roomId", "roundNumber", "reason", "contentExcerpt", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private per-user profile settings."
+    },
+    "/roomCodes/{code}": {
+      "schema": { "$ref": "#/entities/RoomCode" },
+      "description": "6-character room code lookup index (get only, no list)."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Multiplayer room documents."
+    },
+    "/rooms/{roomId}/players/{playerUid}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Active players in a room."
+    },
+    "/rooms/{roomId}/rounds/{roundId}": {
+      "schema": { "$ref": "#/entities/Round" },
+      "description": "Rounds played in a room."
+    },
+    "/rooms/{roomId}/rounds/{roundId}/submissions/{subUid}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Player answers for a round with anti-peek reveal gating."
+    },
+    "/rooms/{roomId}/rounds/{roundId}/votes/{voterUid}": {
+      "schema": { "$ref": "#/entities/Vote" },
+      "description": "Peer rejection votes for a round."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Safety and content moderation reports."
+    }
+  }
+}

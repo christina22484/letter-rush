@@ -1,0 +1,177 @@
+<resources>
+    <string name="app_name">Letter Rush</string>
+    <string name="app_tagline">Fast bilingual multiplayer word race</string>
+    <string name="app_classic_subtitle">Country • Animal • Name • Object</string>
+
+    <!-- Auth & Onboarding -->
+    <string name="auth_welcome_title">Ready to race?</string>
+    <string name="auth_welcome_subtitle">Sign in with Google to create or join live 2–5 player word rooms.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_age_gate">I confirm I am 13 years or older</string>
+    <string name="auth_age_gate_hint">Required for multiplayer rooms and user-submitted answers.</string>
+    <string name="auth_nickname_label">Player Nickname</string>
+    <string name="auth_nickname_hint">2–20 characters, shown in lobbies</string>
+    <string name="auth_save_profile">Save &amp; Continue</string>
+    <string name="auth_error_age_required">Please confirm you are 13 or older before continuing.</string>
+    <string name="auth_error_nickname_invalid">Choose a respectful nickname (2–20 characters).</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Hi, %1$s</string>
+    <string name="home_hero_badge">2–5 PLAYERS • LIVE</string>
+    <string name="home_hero_title">One letter. Four answers. First to finish wins.</string>
+    <string name="home_create_room">Create Room</string>
+    <string name="home_create_room_desc">Pick language, rounds, and invite friends</string>
+    <string name="home_join_room">Join Room</string>
+    <string name="home_join_room_desc">Enter a 6-character code</string>
+    <string name="home_how_to_play">How to Play</string>
+    <string name="home_rule_1">1. Host creates a private room and shares the 6-character code or QR.</string>
+    <string name="home_rule_2">2. Everyone sees the same letter after a 3-2-1 countdown and fills Country, Animal, Name, Object.</string>
+    <string name="home_rule_3">3. Tap Finish! first to lock all inputs. Peers review Animal, Name &amp; Object for 10s.</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_sign_out">Sign out</string>
+
+    <!-- Create Room -->
+    <string name="create_room_title">Create Private Room</string>
+    <string name="create_room_letter_language">Round Letter Alphabet</string>
+    <string name="create_room_lang_english">English (A–Z)</string>
+    <string name="create_room_lang_arabic">Arabic (أ–ي)</string>
+    <string name="create_room_rounds_label">Number of Rounds: %1$d</string>
+    <string name="create_room_hard_letters_title">Include Hard Letters</string>
+    <string name="create_room_hard_letters_en">Include X, Q, and Z in the letter pool</string>
+    <string name="create_room_hard_letters_ar">Include ظ, ض, غ, and ث in the letter pool</string>
+    <string name="create_room_button">Open Room Lobby</string>
+    <string name="create_room_creating">Opening room…</string>
+
+    <!-- Join Room -->
+    <string name="join_room_title">Join a Room</string>
+    <string name="join_room_subtitle">Enter the 6-character code shared by your host.</string>
+    <string name="join_room_code_label">Room Code</string>
+    <string name="join_room_code_hint">e.g. A7K9P2</string>
+    <string name="join_room_button">Join Lobby</string>
+    <string name="join_room_joining">Joining…</string>
+    <string name="join_room_error_code_length">Enter a valid 6-character room code.</string>
+    <string name="join_room_error_not_found">No active room found for that code.</string>
+    <string name="join_room_error_full">This room already has 5 players.</string>
+    <string name="join_room_error_started">This game has already started.</string>
+    <string name="join_room_error_blocked">You cannot join this room.</string>
+
+    <!-- Lobby -->
+    <string name="lobby_title">Room Lobby</string>
+    <string name="lobby_code_label">ROOM CODE</string>
+    <string name="lobby_copy_code">Copy</string>
+    <string name="lobby_code_copied">Room code copied</string>
+    <string name="lobby_share_invite">Share</string>
+    <string name="lobby_share_message">Join my Letter Rush room! Code: %1$s</string>
+    <string name="lobby_qr_desc">QR code for room %1$s</string>
+    <string name="lobby_qr_caption">Scan or enter code %1$s</string>
+    <string name="lobby_players_header">Players (%1$d / 5)</string>
+    <string name="lobby_host_badge">Host</string>
+    <string name="lobby_you_badge">You</string>
+    <string name="lobby_need_more_players">Waiting for 2+ players (or preview solo below)</string>
+    <string name="lobby_ready_to_start">Ready! %1$d players in lobby</string>
+    <string name="lobby_waiting_for_host">Waiting for host to start the game…</string>
+    <string name="lobby_start_game">Start Game</string>
+    <string name="lobby_preview_solo">Preview Solo (1 Player)</string>
+    <string name="lobby_starting">Starting…</string>
+    <string name="lobby_leave_room">Leave</string>
+    <string name="lobby_kick_player">Kick</string>
+    <string name="lobby_report_player">Report</string>
+    <string name="lobby_config_summary">%1$s • %2$d rounds</string>
+    <string name="lobby_hard_included">Hard letters on</string>
+    <string name="lobby_hard_excluded">Standard letters</string>
+
+    <!-- Game Screen -->
+    <string name="game_round_badge">Round %1$d / %2$d</string>
+    <string name="game_letter_label">LETTER</string>
+    <string name="game_countdown_title">Get Ready!</string>
+    <string name="game_countdown_subtitle">Next letter reveals in…</string>
+    <string name="game_finished_count">%1$d player(s) finished</string>
+    <string name="game_locked_banner">Round locked! Saving answers…</string>
+    <string name="game_proceed_voting">Review Answers</string>
+    <string name="game_field_country">Country</string>
+    <string name="game_field_animal">Animal</string>
+    <string name="game_field_name">Name</string>
+    <string name="game_field_object">Object</string>
+    <string name="game_finish_button">Finish!</string>
+    <string name="game_finishing">Locking…</string>
+    <string name="game_hint_starts_with">Starts with %1$s (2+ chars)</string>
+    <string name="game_hint_country_match">Recognized country</string>
+    <string name="game_hint_country_unmatched">Not in country list yet</string>
+    <string name="game_hint_profanity">Please choose a clean word</string>
+    <string name="game_hint_valid">Looks good</string>
+
+    <!-- Peer Voting Screen -->
+    <string name="voting_title">Peer Check</string>
+    <string name="voting_timer_seconds">%1$ds left</string>
+    <string name="voting_subtitle">Tap Reject on any invalid Animal, Name, or Object answer. Countries are auto-checked.</string>
+    <string name="voting_reject">Reject</string>
+    <string name="voting_rejected">Rejected</string>
+    <string name="voting_keep">Valid</string>
+    <string name="voting_auto_verified">Country OK</string>
+    <string name="voting_auto_invalid">Invalid</string>
+    <string name="voting_finish_early">Tally &amp; Show Results</string>
+    <string name="voting_waiting_tally">Finalizing votes…</string>
+    <string name="voting_no_other_submissions">No other answers to review.</string>
+    <string name="voting_your_answers">Your submission (auto-checked)</string>
+
+    <!-- Round Results Screen -->
+    <string name="results_title">Round %1$d Results</string>
+    <string name="results_winner_banner">%1$s wins the round!</string>
+    <string name="results_fallback_winner_banner">%1$s wins by fallback!</string>
+    <string name="results_no_winner_banner">No winner this round</string>
+    <string name="results_status_valid">Valid</string>
+    <string name="results_status_rejected">Rejected</string>
+    <string name="results_status_invalid">Invalid</string>
+    <string name="results_next_round">Next Letter</string>
+    <string name="results_final_standings">View Final Standings</string>
+    <string name="results_waiting_host">Waiting for host to continue…</string>
+    <string name="results_finish_order">#%1$d</string>
+
+    <!-- Final Results Screen -->
+    <string name="final_title">Game Over</string>
+    <string name="final_winner_title">Champion: %1$s</string>
+    <string name="final_tie_title">It\'s a Tie!</string>
+    <string name="final_ended_insufficient">Game ended early because fewer than 2 players remained.</string>
+    <string name="final_score_wins">%1$d wins</string>
+    <string name="final_leaderboard">Leaderboard</string>
+    <string name="final_play_again">Play Again</string>
+    <string name="final_leave">Leave to Home</string>
+
+    <!-- Settings & Moderation -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_profile_section">Profile</string>
+    <string name="settings_ui_language">App Language</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_ar">العربية (Arabic)</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_sound_effects">Sound &amp; Haptics</string>
+    <string name="settings_legal_section">Safety &amp; Legal</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+    <string name="settings_privacy_body">Letter Rush authenticates players with Google Sign-In and stores your chosen nickname, active room memberships, round answers, and safety reports in Cloud Firestore. You can delete your profile data anytime using Delete My Data below.</string>
+    <string name="settings_content_policy">Community Guidelines</string>
+    <string name="settings_content_body">Keep nicknames and word answers respectful and safe for players 13+. Automated profanity filtering, peer answer rejection, host kick/block controls, and player reporting help keep every room friendly.</string>
+    <string name="settings_delete_data">Delete My Data</string>
+    <string name="settings_delete_confirm_title">Delete profile &amp; sign out?</string>
+    <string name="settings_delete_confirm_body">This deletes your saved profile and preferences and signs you out.</string>
+    <string name="settings_delete_success">Your profile data was deleted.</string>
+
+    <!-- Report Dialog & Common -->
+    <string name="report_dialog_title">Report Player</string>
+    <string name="report_reason_label">Reason</string>
+    <string name="report_reason_offensive">Offensive nickname or answer</string>
+    <string name="report_reason_cheating">Spamming or disrupting the room</string>
+    <string name="report_submit">Submit Report</string>
+    <string name="report_sent">Report submitted. Thank you for helping keep rooms safe.</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
+    <string name="common_confirm">Confirm</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_back">Back</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_error_generic">Something went wrong. Please try again.</string>
+    <string name="common_reconnecting">Reconnecting to room…</string>
+</resources>

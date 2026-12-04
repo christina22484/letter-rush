@@ -1,0 +1,4 @@
+/* Copy into ios/Runner/ar.lproj/InfoPlist.strings */
+"CFBundleDisplayName" = "سباق الحروف";
+"CFBundleName" = "سباق الحروف";
+"NSCameraUsageDescription" = "يستخدم التطبيق الكاميرا لمسح رمز QR الخاص بالغرفة فقط ولا يتم حفظ أي صور أو مقاطع.";
