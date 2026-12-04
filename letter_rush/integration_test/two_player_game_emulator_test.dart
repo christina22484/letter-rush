@@ -20,9 +20,15 @@ void main() {
   testWidgets('Full 2-player game flow via Firebase Emulators', (tester) async {
     await Firebase.initializeApp();
 
+    const databaseId =
+        'ai-studio-android-letterru-a94035bd-2309-4256-ba9c-5ec9a8b2ea6c';
     const hostIp = '127.0.0.1';
     await FirebaseAuth.instance.useAuthEmulator(hostIp, 9099);
-    FirebaseFirestore.instance.useFirestoreEmulator(hostIp, 8080);
+    final guestFirestore = FirebaseFirestore.instanceFor(
+      app: Firebase.app(),
+      databaseId: databaseId,
+    );
+    guestFirestore.useFirestoreEmulator(hostIp, 8080);
 
     final guestCred = await FirebaseAuth.instance.signInAnonymously();
     final guestUid = guestCred.user!.uid;
@@ -33,7 +39,10 @@ void main() {
     );
     final hostAuth = FirebaseAuth.instanceFor(app: hostApp);
     await hostAuth.useAuthEmulator(hostIp, 9099);
-    final hostFirestore = FirebaseFirestore.instanceFor(app: hostApp);
+    final hostFirestore = FirebaseFirestore.instanceFor(
+      app: hostApp,
+      databaseId: databaseId,
+    );
     hostFirestore.useFirestoreEmulator(hostIp, 8080);
 
     final hostCred = await hostAuth.signInAnonymously();
@@ -70,7 +79,7 @@ void main() {
 
     await hostRooms.startGame(created.roomId);
 
-    final roundSnap = await FirebaseFirestore.instance
+    final roundSnap = await guestFirestore
         .collection('rooms')
         .doc(created.roomId)
         .collection('rounds')
@@ -111,7 +120,7 @@ void main() {
 
     await hostGames.finalizeVoting(roomId: created.roomId, roundNumber: 1);
 
-    final finalizedRound = await FirebaseFirestore.instance
+    final finalizedRound = await guestFirestore
         .collection('rooms')
         .doc(created.roomId)
         .collection('rounds')
@@ -121,7 +130,7 @@ void main() {
 
     await hostGames.advanceRound(created.roomId);
 
-    final finalRoom = await FirebaseFirestore.instance
+    final finalRoom = await guestFirestore
         .collection('rooms')
         .doc(created.roomId)
         .get();

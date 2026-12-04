@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/security/secure_preferences.dart';
@@ -13,7 +14,12 @@ class FirebaseAuthRepository implements AuthRepository {
     FirebaseFirestore? firestore,
     required PreferencesRepository preferences,
   })  : _auth = auth ?? FirebaseAuth.instance,
-        _firestore = firestore ?? FirebaseFirestore.instance,
+        _firestore = firestore ??
+            FirebaseFirestore.instanceFor(
+              app: Firebase.app(),
+              databaseId:
+                  'ai-studio-android-letterru-a94035bd-2309-4256-ba9c-5ec9a8b2ea6c',
+            ),
         _preferences = preferences;
 
   final FirebaseAuth _auth;
